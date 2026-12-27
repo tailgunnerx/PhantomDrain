@@ -7,18 +7,23 @@
 
     <!-- Battery terminal cap -->
     <path
-        android:fillColor="#22D3EE"
-        android:pathData="M45,25 L63,25 C64.66,25 66,26.34 66,28 L66,31 L42,31 L42,28 C42,26.34 43.34,25 45,25 Z" />
+        android:fillColor="#A855F7"
+        android:pathData="M45,24 L63,24 C64.66,24 66,25.34 66,27 L66,30 L42,30 L42,27 C42,25.34 43.34,24 45,24 Z" />
 
-    <!-- Battery outer shell -->
+    <!-- Battery outer shell with purple accent border -->
     <path
-        android:strokeColor="#22D3EE"
+        android:strokeColor="#A855F7"
         android:strokeWidth="4"
         android:fillColor="#0F172A"
-        android:pathData="M37,32 L71,32 C74.31,32 77,34.69 77,38 L77,76 C77,79.31 74.31,82 71,82 L37,82 C33.69,82 31,79.31 31,76 L31,38 C31,34.69 33.69,32 37,32 Z" />
+        android:pathData="M37,31 L71,31 C74.31,31 77,33.69 77,37 L77,77 C77,80.31 74.31,83 71,83 L37,83 C33.69,83 31,80.31 31,77 L31,37 C31,33.69 33.69,31 37,31 Z" />
 
-    <!-- Electric lightning bolt inside battery -->
+    <!-- Subtle violet glow behind lightning bolt -->
     <path
-        android:fillColor="#34D399"
-        android:pathData="M57,39 L43,59 L53,59 L50,75 L65,54 L55,54 Z" />
+        android:fillColor="#581C87"
+        android:pathData="M58,36 L40,60 L51,60 L48,79 L68,53 L57,53 Z" />
+
+    <!-- Bright electric purple lightning bolt -->
+    <path
+        android:fillColor="#C084FC"
+        android:pathData="M57,38 L43,58 L53,58 L50,76 L65,54 L55,54 Z" />
 </vector>

@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.3 (2026-12-27)
+- Widgets now display live Charger Quality & Wattage (`Best • 22.4W`, `Good`, `OK`, `Slow`, `Bad`) with color-coded quality accents.
+- Added instant widget refresh on charger plug/unplug (`ACTION_POWER_CONNECTED` / `ACTION_POWER_DISCONNECTED`) plus tap-header-to-refresh.
+- Added custom PhantomDrain adaptive launcher icon.
+
 ## v1.2 (2026-12-27)
 - Added Charger Quality Rating (Best / Good / OK / Slow / Very Bad) with live wattage (W), plugged source, and cable/adapter diagnostics.
 - Added Ampere-style Light and Dark Home Screen Widgets showing live mA, charging/discharging status, battery %, and temperature.

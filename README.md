@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://github.com/tailgunnerx/PhantomDrain"><img src="https://img.shields.io/badge/Platform-Android%207.0%2B-3DDC84?logo=android&logoColor=white" alt="Platform" /></a>
   <a href="https://github.com/tailgunnerx/PhantomDrain"><img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin" /></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.3-A855F7" alt="Version" /></a>
+  <a href="https://github.com/tailgunnerx/PhantomDrain/releases/latest"><img src="https://img.shields.io/badge/Version-1.3-A855F7" alt="Version" /></a>
   <a href="#privacy--permissions"><img src="https://img.shields.io/badge/100%25-Offline%20%26%20No%20Root-34D399" alt="Offline" /></a>
 </p>
 

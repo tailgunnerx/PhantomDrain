@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="128" height="128">
+  <defs>
+    <linearGradient id="boltGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E9D5FF"/>
+      <stop offset="50%" stop-color="#C084FC"/>
+      <stop offset="100%" stop-color="#9333EA"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="108" height="108" rx="24" fill="#0B1018"/>
+  <circle cx="54" cy="54" r="42" fill="#141C27" stroke="#1E293B" stroke-width="2"/>
+  <!-- Battery terminal cap -->
+  <path d="M45,22 L63,22 C64.66,22 66,23.34 66,25 L66,28 L42,28 L42,25 C42,23.34 43.34,22 45,22 Z" fill="#A855F7"/>
+  <!-- Battery shell -->
+  <rect x="31" y="29" width="46" height="54" rx="6" fill="#0F172A" stroke="#A855F7" stroke-width="3.5"/>
+  <!-- Rogue dagger pommel & hilt -->
+  <circle cx="54" cy="36" r="2.8" fill="#E9D5FF"/>
+  <rect x="52.5" y="38" width="3" height="6" fill="#A855F7"/>
+  <!-- Sharp rogue crossguard -->
+  <path d="M42,43 L54,46 L66,43 L62,47 L54,48 L46,47 Z" fill="#C084FC"/>
+  <!-- Jagged purple lightning dagger blade -->
+  <path d="M54,47 L60,48 L55,58 L61,58 L51,78 L53,62 L47,62 L51,48 Z" fill="url(#boltGrad)" filter="url(#glow)"/>
+</svg>

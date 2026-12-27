@@ -1,9 +1,15 @@
-# PhantomDrain
+<p align="center">
+  <img src="docs/icon.svg" width="96" height="96" alt="PhantomDrain Icon" />
+</p>
 
-[![Platform](https://img.shields.io/badge/Platform-Android%207.0%2B-3DDC84?logo=android&logoColor=white)](https://github.com/tailgunnerx/PhantomDrain)
-[![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white)](https://github.com/tailgunnerx/PhantomDrain)
-[![Version](https://img.shields.io/badge/Version-1.2-22D3EE)](CHANGELOG.md)
-[![Offline](https://img.shields.io/badge/100%25-Offline%20%26%20No%20Root-34D399)](#privacy--permissions)
+<h1 align="center">PhantomDrain</h1>
+
+<p align="center">
+  <a href="https://github.com/tailgunnerx/PhantomDrain"><img src="https://img.shields.io/badge/Platform-Android%207.0%2B-3DDC84?logo=android&logoColor=white" alt="Platform" /></a>
+  <a href="https://github.com/tailgunnerx/PhantomDrain"><img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.3-A855F7" alt="Version" /></a>
+  <a href="#privacy--permissions"><img src="https://img.shields.io/badge/100%25-Offline%20%26%20No%20Root-34D399" alt="Offline" /></a>
+</p>
 
 **PhantomDrain** is a 100% offline, no-root Android battery drain analyzer, charger & cable quality tester, background network watchdog, and home screen widget suite built with Jetpack Compose.
 

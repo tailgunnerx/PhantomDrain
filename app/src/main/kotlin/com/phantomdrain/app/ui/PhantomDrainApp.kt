@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,8 +22,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -31,12 +35,17 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -44,6 +53,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -52,8 +63,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -65,6 +80,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.phantomdrain.app.monitor.AppDrainSuspect
 import com.phantomdrain.app.monitor.BatterySnapshot
+import com.phantomdrain.app.monitor.ChargerQuality
 import com.phantomdrain.app.ui.theme.AmberWarn
 import com.phantomdrain.app.ui.theme.CrimsonAlert
 import com.phantomdrain.app.ui.theme.CyanAccent
@@ -82,7 +98,10 @@ import kotlin.math.max
 fun PhantomDrainApp(viewModel: PhantomDrainViewModel = viewModel()) {
     val state by viewModel.uiState.collectAsState()
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var showSettingsMenu by remember { mutableStateOf(false) }
+    var showChangelogDialog by remember { mutableStateOf(false) }
     val lifecycleOwner = LocalLifecycleOwner.current
+    val context = LocalContext.current
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -117,25 +136,43 @@ fun PhantomDrainApp(viewModel: PhantomDrainViewModel = viewModel()) {
                         )
                     }
                 },
+                actions = {
+                    IconButton(onClick = { showSettingsMenu = true }) {
+                        Icon(
+                            imageVector = SettingsIcon,
+                            contentDescription = "Settings",
+                            tint = TextPrimary
+                        )
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = SlateBg)
             )
         },
         bottomBar = {
             NavigationBar(containerColor = SlateSurface) {
-                val tabs = listOf("Monitor", "Watchdog", "Troubleshoot")
-                tabs.forEachIndexed { index, label ->
+                val tabs = listOf(
+                    "Monitor" to BatteryNavIcon,
+                    "Watchdog" to ShieldNavIcon,
+                    "Troubleshoot" to ChecklistNavIcon
+                )
+                tabs.forEachIndexed { index, (label, icon) ->
                     NavigationBarItem(
                         selected = selectedTab == index,
                         onClick = { selectedTab = index },
                         icon = {
-                            Box(
-                                modifier = Modifier
-                                    .size(10.dp)
-                                    .clip(CircleShape)
-                                    .background(if (selectedTab == index) CyanAccent else TextSecondary.copy(alpha = 0.4f))
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = label,
+                                tint = if (selectedTab == index) CyanAccent else TextSecondary,
+                                modifier = Modifier.size(22.dp)
                             )
                         },
-                        label = { Text(label) }
+                        label = {
+                            Text(
+                                text = label,
+                                color = if (selectedTab == index) CyanAccent else TextSecondary
+                            )
+                        }
                     )
                 }
             }
@@ -159,7 +196,350 @@ fun PhantomDrainApp(viewModel: PhantomDrainViewModel = viewModel()) {
                 )
             }
         }
+
+        if (showSettingsMenu) {
+            AlertDialog(
+                onDismissRequest = { showSettingsMenu = false },
+                containerColor = SlateSurface,
+                title = {
+                    Text("Settings", style = MaterialTheme.typography.titleLarge, color = TextPrimary)
+                },
+                text = {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                                Text(
+                                    text = "Include system apps",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = TextPrimary
+                                )
+                                Text(
+                                    text = "Show Android & Samsung system packages in Watchdog scans",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = TextSecondary
+                                )
+                            }
+                            Switch(
+                                checked = state.includeSystemApps,
+                                onCheckedChange = viewModel::setIncludeSystemApps
+                            )
+                        }
+                        HorizontalDivider(color = SlateSurfaceVariant)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    showSettingsMenu = false
+                                    showChangelogDialog = true
+                                }
+                                .padding(vertical = 12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Changelog",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = TextPrimary
+                                )
+                                Text(
+                                    text = "v1.2 • What's new in PhantomDrain",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = TextSecondary
+                                )
+                            }
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    val intent = Intent(
+                                        Intent.ACTION_VIEW,
+                                        Uri.parse("https://github.com/tailgunnerx/PhantomDrain")
+                                    ).apply {
+                                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    }
+                                    context.startActivity(intent)
+                                }
+                                .padding(vertical = 12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "GitHub Repository",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = TextPrimary
+                                )
+                                Text(
+                                    text = "github.com/tailgunnerx/PhantomDrain",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = CyanAccent
+                                )
+                            }
+                            Icon(
+                                imageVector = OpenInNewIcon,
+                                contentDescription = "Open GitHub Repository",
+                                tint = CyanAccent,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { showSettingsMenu = false }) {
+                        Text("Close", color = CyanAccent)
+                    }
+                }
+            )
+        }
+
+        if (showChangelogDialog) {
+            AlertDialog(
+                onDismissRequest = { showChangelogDialog = false },
+                containerColor = SlateSurface,
+                title = {
+                    Text("Changelog", style = MaterialTheme.typography.titleLarge, color = TextPrimary)
+                },
+                text = {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("v1.2", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                                Text("2026-12-27", style = MaterialTheme.typography.labelMedium, color = CyanAccent)
+                            }
+                            Text(
+                                text = "• Added Charger Quality Rating (Best / Good / OK / Slow / Very Bad) with live wattage and cable diagnostics.\n• Added Ampere-style Light & Dark Home Screen Widgets.\n• Fixed status bar & navigation bar icon contrast on dark theme.\n• Added vector navigation icons, polished card borders, and reduced keyboard false positives.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSecondary
+                            )
+                        }
+                        HorizontalDivider(color = SlateSurfaceVariant)
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("v1.1", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                                Text("2026-12-27", style = MaterialTheme.typography.labelMedium, color = CyanAccent)
+                            }
+                            Text(
+                                text = "• Added Settings menu in the top bar with Changelog viewer and GitHub repository link.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSecondary
+                            )
+                        }
+                        HorizontalDivider(color = SlateSurfaceVariant)
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("v1.0", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                                Text("2026-12-07", style = MaterialTheme.typography.labelMedium, color = CyanAccent)
+                            }
+                            Text(
+                                text = "• Live Battery & Cell Health monitor with real-time mA draw, temperature, voltage, estimated capacity, and current sparkline.\n• Background Data Watchdog correlating Wi-Fi/mobile traffic against foreground time.\n• Screen-Off Baseline Test and 5-step S23 troubleshooting checklist.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSecondary
+                            )
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { showChangelogDialog = false }) {
+                        Text("Close", color = CyanAccent)
+                    }
+                }
+            )
+        }
     }
+}
+
+private val SettingsIcon: ImageVector by lazy {
+    ImageVector.Builder("Settings", 24.dp, 24.dp, 24f, 24f).apply {
+        path(fill = SolidColor(Color.White), pathFillType = PathFillType.EvenOdd) {
+            moveTo(19.14f, 12.94f)
+            curveTo(19.18f, 12.64f, 19.2f, 12.33f, 19.2f, 12f)
+            curveTo(19.2f, 11.68f, 19.18f, 11.36f, 19.13f, 11.06f)
+            lineTo(21.16f, 9.48f)
+            curveTo(21.34f, 9.34f, 21.39f, 9.07f, 21.28f, 8.87f)
+            lineTo(19.36f, 5.55f)
+            curveTo(19.24f, 5.33f, 18.99f, 5.26f, 18.77f, 5.33f)
+            lineTo(16.38f, 6.29f)
+            curveTo(15.88f, 5.91f, 15.35f, 5.59f, 14.76f, 5.35f)
+            lineTo(14.4f, 2.81f)
+            curveTo(14.36f, 2.57f, 14.16f, 2.4f, 13.92f, 2.4f)
+            horizontalLineTo(10.08f)
+            curveTo(9.84f, 2.4f, 9.65f, 2.57f, 9.61f, 2.81f)
+            lineTo(9.25f, 5.35f)
+            curveTo(8.66f, 5.59f, 8.12f, 5.92f, 7.63f, 6.29f)
+            lineTo(5.24f, 5.33f)
+            curveTo(5.02f, 5.25f, 4.77f, 5.33f, 4.65f, 5.55f)
+            lineTo(2.74f, 8.87f)
+            curveTo(2.62f, 9.08f, 2.66f, 9.34f, 2.86f, 9.48f)
+            lineTo(4.89f, 11.06f)
+            curveTo(4.84f, 11.36f, 4.8f, 11.69f, 4.8f, 12f)
+            curveTo(4.8f, 12.31f, 4.82f, 12.64f, 4.87f, 12.94f)
+            lineTo(2.84f, 14.52f)
+            curveTo(2.66f, 14.66f, 2.61f, 14.93f, 2.72f, 15.13f)
+            lineTo(4.64f, 18.45f)
+            curveTo(4.76f, 18.67f, 5.01f, 18.74f, 5.23f, 18.67f)
+            lineTo(7.62f, 17.71f)
+            curveTo(8.12f, 18.09f, 8.65f, 18.41f, 9.24f, 18.65f)
+            lineTo(9.6f, 21.19f)
+            curveTo(9.65f, 21.43f, 9.84f, 21.6f, 10.08f, 21.6f)
+            horizontalLineTo(13.92f)
+            curveTo(14.16f, 21.6f, 14.36f, 21.43f, 14.39f, 21.19f)
+            lineTo(14.75f, 18.65f)
+            curveTo(15.34f, 18.41f, 15.88f, 18.09f, 16.37f, 17.71f)
+            lineTo(18.76f, 18.67f)
+            curveTo(18.98f, 18.75f, 19.23f, 18.67f, 19.35f, 18.45f)
+            lineTo(21.27f, 15.13f)
+            curveTo(21.39f, 14.91f, 21.34f, 14.66f, 21.15f, 14.52f)
+            lineTo(19.14f, 12.94f)
+            close()
+            moveTo(12f, 15.6f)
+            curveTo(10.02f, 15.6f, 8.4f, 13.98f, 8.4f, 12f)
+            curveTo(8.4f, 10.02f, 10.02f, 8.4f, 12f, 8.4f)
+            curveTo(13.98f, 8.4f, 15.6f, 10.02f, 15.6f, 12f)
+            curveTo(15.6f, 13.98f, 13.98f, 15.6f, 12f, 15.6f)
+            close()
+        }
+    }.build()
+}
+
+private val BatteryNavIcon: ImageVector by lazy {
+    ImageVector.Builder("BatteryNav", 24.dp, 24.dp, 24f, 24f).apply {
+        path(fill = SolidColor(Color.White)) {
+            moveTo(15.67f, 4f)
+            horizontalLineTo(14f)
+            verticalLineTo(2f)
+            horizontalLineTo(10f)
+            verticalLineTo(4f)
+            horizontalLineTo(8.33f)
+            curveTo(7.6f, 4f, 7f, 4.6f, 7f, 5.33f)
+            verticalLineTo(20.67f)
+            curveTo(7f, 21.4f, 7.6f, 22f, 8.33f, 22f)
+            horizontalLineTo(15.67f)
+            curveTo(16.4f, 22f, 17f, 21.4f, 17f, 20.67f)
+            verticalLineTo(5.33f)
+            curveTo(17f, 4.6f, 16.4f, 4f, 15.67f, 4f)
+            close()
+            moveTo(11f, 20f)
+            verticalLineTo(14.5f)
+            horizontalLineTo(9f)
+            lineTo(13f, 7f)
+            verticalLineTo(12.5f)
+            horizontalLineTo(15f)
+            lineTo(11f, 20f)
+            close()
+        }
+    }.build()
+}
+
+private val ShieldNavIcon: ImageVector by lazy {
+    ImageVector.Builder("ShieldNav", 24.dp, 24.dp, 24f, 24f).apply {
+        path(fill = SolidColor(Color.White)) {
+            moveTo(12f, 2f)
+            lineTo(4f, 5f)
+            verticalLineTo(11.09f)
+            curveTo(4f, 16.14f, 7.41f, 20.85f, 12f, 22f)
+            curveTo(16.59f, 20.85f, 20f, 16.14f, 20f, 11.09f)
+            verticalLineTo(5f)
+            lineTo(12f, 2f)
+            close()
+            moveTo(12f, 11.99f)
+            horizontalLineTo(18f)
+            curveTo(17.53f, 15.56f, 15.27f, 18.74f, 12f, 19.93f)
+            verticalLineTo(12f)
+            horizontalLineTo(6f)
+            verticalLineTo(6.3f)
+            lineTo(12f, 4.19f)
+            verticalLineTo(11.99f)
+            close()
+        }
+    }.build()
+}
+
+private val ChecklistNavIcon: ImageVector by lazy {
+    ImageVector.Builder("ChecklistNav", 24.dp, 24.dp, 24f, 24f).apply {
+        path(fill = SolidColor(Color.White)) {
+            moveTo(19f, 3f)
+            horizontalLineTo(5f)
+            curveTo(3.9f, 3f, 3f, 3.9f, 3f, 5f)
+            verticalLineTo(19f)
+            curveTo(3f, 20.1f, 3.9f, 21f, 5f, 21f)
+            horizontalLineTo(19f)
+            curveTo(20.1f, 21f, 21f, 20.1f, 21f, 19f)
+            verticalLineTo(5f)
+            curveTo(21f, 3.9f, 20.1f, 3f, 19f, 3f)
+            close()
+            moveTo(10.5f, 16.5f)
+            lineTo(6.5f, 12.5f)
+            lineTo(7.91f, 11.09f)
+            lineTo(10.5f, 13.67f)
+            lineTo(16.09f, 8.09f)
+            lineTo(17.5f, 9.5f)
+            lineTo(10.5f, 16.5f)
+            close()
+        }
+    }.build()
+}
+
+private val OpenInNewIcon: ImageVector by lazy {
+    ImageVector.Builder("OpenInNew", 24.dp, 24.dp, 24f, 24f).apply {
+        path(fill = SolidColor(Color.White)) {
+            moveTo(19f, 19f)
+            horizontalLineTo(5f)
+            verticalLineTo(5f)
+            horizontalLineTo(12f)
+            verticalLineTo(3f)
+            horizontalLineTo(5f)
+            curveTo(3.89f, 3f, 3f, 3.9f, 3f, 5f)
+            verticalLineTo(19f)
+            curveTo(3f, 20.1f, 3.89f, 21f, 5f, 21f)
+            horizontalLineTo(19f)
+            curveTo(20.1f, 21f, 21f, 20.1f, 21f, 19f)
+            verticalLineTo(12f)
+            horizontalLineTo(19f)
+            verticalLineTo(19f)
+            close()
+            moveTo(14f, 3f)
+            verticalLineTo(5f)
+            horizontalLineTo(17.59f)
+            lineTo(7.76f, 14.83f)
+            lineTo(9.17f, 16.24f)
+            lineTo(19f, 6.41f)
+            verticalLineTo(10f)
+            horizontalLineTo(21f)
+            verticalLineTo(3f)
+            horizontalLineTo(14f)
+            close()
+        }
+    }.build()
 }
 
 @Composable
@@ -171,6 +551,9 @@ private fun MonitorTab(battery: BatterySnapshot, historyMa: List<Int>) {
     ) {
         item {
             BatteryHeroCard(battery)
+        }
+        item {
+            ChargerQualityCard(battery, historyMa)
         }
         item {
             Row(
@@ -235,6 +618,7 @@ private fun BatteryHeroCard(battery: BatterySnapshot) {
     }
     Card(
         colors = CardDefaults.cardColors(containerColor = SlateSurface),
+        border = BorderStroke(1.dp, SlateSurfaceVariant),
         shape = RoundedCornerShape(20.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -294,6 +678,71 @@ private fun BatteryHeroCard(battery: BatterySnapshot) {
 }
 
 @Composable
+private fun ChargerQualityCard(battery: BatterySnapshot, historyMa: List<Int>) {
+    val accent = when (battery.chargerQuality) {
+        ChargerQuality.EXCELLENT -> EmeraldOk
+        ChargerQuality.GOOD -> CyanAccent
+        ChargerQuality.OK -> Color(0xFF38BDF8)
+        ChargerQuality.SLOW -> AmberWarn
+        ChargerQuality.BAD -> CrimsonAlert
+        ChargerQuality.NONE -> if (battery.isFull) Color(0xFF29B6F6) else TextSecondary
+    }
+    val minMa = historyMa.minOrNull() ?: battery.currentNowMa
+    val maxMa = historyMa.maxOrNull() ?: battery.currentNowMa
+
+    Card(
+        colors = CardDefaults.cardColors(containerColor = SlateSurface),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.45f)),
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Charger & Power Rating", fontSize = 12.sp, color = TextSecondary)
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = if (battery.isFull) "Fully Charged" else battery.chargerQuality.label,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = accent
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(accent.copy(alpha = 0.16f))
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                ) {
+                    Text(
+                        text = "%.1f W".format(battery.powerWatts),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = accent
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = battery.chargerQuality.advice,
+                fontSize = 12.sp,
+                color = TextPrimary
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Source: ${battery.pluggedLabel}  •  Min: ${minMa} mA  •  Max: ${maxMa} mA",
+                fontSize = 12.sp,
+                color = TextSecondary
+            )
+        }
+    }
+}
+
+@Composable
 private fun MetricCard(
     title: String,
     value: String,
@@ -303,6 +752,7 @@ private fun MetricCard(
 ) {
     Card(
         colors = CardDefaults.cardColors(containerColor = SlateSurface),
+        border = BorderStroke(1.dp, SlateSurfaceVariant),
         shape = RoundedCornerShape(16.dp),
         modifier = modifier
     ) {
@@ -320,6 +770,7 @@ private fun MetricCard(
 private fun CurrentSparklineCard(historyMa: List<Int>) {
     Card(
         colors = CardDefaults.cardColors(containerColor = SlateSurface),
+        border = BorderStroke(1.dp, SlateSurfaceVariant),
         shape = RoundedCornerShape(16.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -464,6 +915,7 @@ private fun SuspectCard(suspect: AppDrainSuspect, onClick: () -> Unit) {
     }
     Card(
         colors = CardDefaults.cardColors(containerColor = SlateSurface),
+        border = BorderStroke(1.dp, SlateSurfaceVariant),
         shape = RoundedCornerShape(14.dp),
         modifier = Modifier
             .fillMaxWidth()

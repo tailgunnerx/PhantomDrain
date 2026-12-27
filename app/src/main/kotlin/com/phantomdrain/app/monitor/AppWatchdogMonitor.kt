@@ -95,28 +95,39 @@ class AppWatchdogMonitor(private val context: Context) {
             val totalMb = (tx + rx) / (1024.0 * 1024.0)
             val txMb = tx / (1024.0 * 1024.0)
             val fgMinutes = fgMs / 60_000.0
+            val isKeyboardApp = appInfo.packageName.contains("inputmethod", ignoreCase = true) ||
+                appInfo.packageName.contains("keyboard", ignoreCase = true)
 
-            if (totalMb >= 1.0 && fgMinutes < 1.0) {
-                score += 45
-                reasons.add("Used %.1f MB with <1 min screen time".format(totalMb))
-            } else if (totalMb >= 5.0 && fgMinutes < 5.0) {
-                score += 30
-                reasons.add("Heavy background transfer (%.1f MB)".format(totalMb))
-            }
+            if (isKeyboardApp) {
+                if (totalMb >= 25.0) {
+                    score += 35
+                    reasons.add("Keyboard app used unusually high data (%.1f MB)".format(totalMb))
+                } else {
+                    reasons.add("Keyboard/IME app (normal background sync)")
+                }
+            } else {
+                if (totalMb >= 1.0 && fgMinutes < 1.0) {
+                    score += 45
+                    reasons.add("Used %.1f MB with <1 min screen time".format(totalMb))
+                } else if (totalMb >= 5.0 && fgMinutes < 5.0) {
+                    score += 30
+                    reasons.add("Heavy background transfer (%.1f MB)".format(totalMb))
+                }
 
-            if (txMb >= 0.5 && tx > rx && fgMinutes < 2.0) {
-                score += 35
-                reasons.add("High outbound upload (%.1f MB sent)".format(txMb))
-            } else if (txMb >= 2.0) {
-                score += 15
-                reasons.add("Uploaded %.1f MB".format(txMb))
-            }
+                if (txMb >= 0.5 && tx > rx && fgMinutes < 2.0) {
+                    score += 35
+                    reasons.add("High outbound upload (%.1f MB sent)".format(txMb))
+                } else if (txMb >= 2.0) {
+                    score += 15
+                    reasons.add("Uploaded %.1f MB".format(txMb))
+                }
 
-            if (totalMb >= 10.0) {
-                score += 15
-            } else if (totalMb >= 0.2 && fgMinutes == 0.0) {
-                score += 20
-                reasons.add("Background network activity while unused")
+                if (totalMb >= 10.0) {
+                    score += 15
+                } else if (totalMb >= 0.2 && fgMinutes == 0.0) {
+                    score += 20
+                    reasons.add("Background network activity while unused")
+                }
             }
 
             val finalScore = score.coerceIn(0, 100)

@@ -100,15 +100,17 @@ class BatteryMonitor(private val context: Context) {
         val currentNowMa = normalizeCurrentToMa(rawCurrentNow, isCharging)
         val currentAvgMa = normalizeCurrentToMa(rawCurrentAvg, isCharging)
 
-        val absMa = abs(currentNowMa)
-        val powerWatts = if (voltageMv > 0 && absMa > 0) (absMa * voltageMv) / 1_000_000f else 0f
+        // Use average current when available to prevent momentary screen/CPU spikes
+        // from making a healthy charger look "Very Bad" when opening the app.
+        val stableMa = if (currentAvgMa != 0) abs(currentAvgMa) else abs(currentNowMa)
+        val powerWatts = if (voltageMv > 0 && stableMa > 0) (stableMa * voltageMv) / 1_000_000f else 0f
 
         val chargerQuality = when {
             !isCharging || isFull -> ChargerQuality.NONE
-            powerWatts >= 16f || absMa >= 2800 -> ChargerQuality.EXCELLENT
-            powerWatts >= 10f || absMa >= 1800 -> ChargerQuality.GOOD
-            powerWatts >= 5f || absMa >= 900 -> ChargerQuality.OK
-            powerWatts >= 2.2f || absMa >= 400 -> ChargerQuality.SLOW
+            powerWatts >= 16f || stableMa >= 2800 -> ChargerQuality.EXCELLENT
+            powerWatts >= 10f || stableMa >= 1800 -> ChargerQuality.GOOD
+            powerWatts >= 5f || stableMa >= 900 -> ChargerQuality.OK
+            powerWatts >= 2.2f || stableMa >= 400 -> ChargerQuality.SLOW
             else -> ChargerQuality.BAD
         }
 

@@ -15,9 +15,9 @@ Built to answer the two questions Android's stock battery settings never clearly
 
 ## Screenshots
 
-| Live Monitor & Charger Rating | Guided Troubleshooting | Settings & Changelog |
-| :---: | :---: | :---: |
-| ![Monitor](docs/screenshots/monitor.png) | ![Troubleshoot](docs/screenshots/troubleshoot.png) | ![Settings](docs/screenshots/settings.png) |
+| Live Monitor & Charger Rating | Background Watchdog | Guided Troubleshooting | Settings & Changelog |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/monitor.png" width="210" alt="Monitor" /> | <img src="docs/screenshots/watchdog.png" width="210" alt="Watchdog" /> | <img src="docs/screenshots/troubleshoot.png" width="210" alt="Troubleshoot" /> | <img src="docs/screenshots/settings.png" width="210" alt="Settings" /> |
 
 ---
 
